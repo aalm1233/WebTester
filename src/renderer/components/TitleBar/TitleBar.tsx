@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { useAppStore } from '../../store/appStore';
 import './TitleBar.css';
 
@@ -12,6 +12,10 @@ interface TitleBarProps {
 const TitleBar: React.FC<TitleBarProps> = ({ onNavigate, onGoBack, onGoForward, onReload }) => {
   const { url, isLoading, canGoBack, canGoForward, setUrl } = useAppStore();
   const [inputValue, setInputValue] = useState(url);
+
+  useEffect(() => {
+    setInputValue(url);
+  }, [url]);
 
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();

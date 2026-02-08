@@ -59,6 +59,7 @@ const WebViewPanel = forwardRef<WebViewPanelHandle>((_props, ref) => {
         ref={webviewRef as any}
         className="webview-content"
         src={url}
+        partition="persist:webview"
         allowpopups={'true' as any}
       />
     </div>
