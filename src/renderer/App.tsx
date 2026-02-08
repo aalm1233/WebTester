@@ -7,6 +7,7 @@ import { useAppStore } from './store/appStore';
 import { usePluginStore } from './store/pluginStore';
 import restRecorderPlugin from './plugins/rest-recorder';
 import requestAnalyzerPlugin from './plugins/request-analyzer';
+import scriptReplayPlugin from './plugins/script-replay';
 
 const App: React.FC = () => {
   const webviewRef = useRef<WebViewPanelHandle>(null);
@@ -17,6 +18,7 @@ const App: React.FC = () => {
     // Register built-in plugins
     store.registerPlugin(restRecorderPlugin, true);
     store.registerPlugin(requestAnalyzerPlugin, true);
+    store.registerPlugin(scriptReplayPlugin, true);
     // Load external plugins from userData/plugins/
     store.loadExternalPlugins();
   }, []);
