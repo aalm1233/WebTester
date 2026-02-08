@@ -8,6 +8,8 @@ interface SplitPaneProps {
   onSplitChange: (position: number) => void;
   minLeft?: number;
   minRight?: number;
+  rightCollapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
 const SplitPane: React.FC<SplitPaneProps> = ({
@@ -17,16 +19,19 @@ const SplitPane: React.FC<SplitPaneProps> = ({
   onSplitChange,
   minLeft = 30,
   minRight = 20,
+  rightCollapsed = false,
+  onToggleCollapse,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
 
   const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    if (rightCollapsed) return;
     e.preventDefault();
     isDragging.current = true;
     document.body.style.cursor = 'col-resize';
     document.body.style.userSelect = 'none';
-  }, []);
+  }, [rightCollapsed]);
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -52,16 +57,42 @@ const SplitPane: React.FC<SplitPaneProps> = ({
   }, [minLeft, minRight, onSplitChange]);
 
   return (
-    <div className="split-pane" ref={containerRef}>
-      <div className="split-pane-left" style={{ width: `${splitPosition}%` }}>
+    <div className={`split-pane ${rightCollapsed ? 'right-collapsed' : ''}`} ref={containerRef}>
+      <div
+        className="split-pane-left"
+        style={{ width: rightCollapsed ? '100%' : `${splitPosition}%` }}
+      >
         {left}
       </div>
-      <div className="split-pane-divider" onMouseDown={handleMouseDown}>
-        <div className="split-pane-divider-line" />
+      <div
+        className={`split-pane-divider ${rightCollapsed ? 'collapsed' : ''}`}
+        onMouseDown={handleMouseDown}
+      >
+        {onToggleCollapse && (
+          <button
+            className="split-pane-collapse-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleCollapse();
+            }}
+            title={rightCollapsed ? 'Expand workspace' : 'Collapse workspace'}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              {rightCollapsed ? (
+                <polyline points="15 18 9 12 15 6" />
+              ) : (
+                <polyline points="9 18 15 12 9 6" />
+              )}
+            </svg>
+          </button>
+        )}
+        {!rightCollapsed && <div className="split-pane-divider-line" />}
       </div>
-      <div className="split-pane-right" style={{ width: `${100 - splitPosition}%` }}>
-        {right}
-      </div>
+      {!rightCollapsed && (
+        <div className="split-pane-right" style={{ width: `${100 - splitPosition}%` }}>
+          {right}
+        </div>
+      )}
     </div>
   );
 };

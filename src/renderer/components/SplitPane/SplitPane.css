@@ -8,11 +8,13 @@
 .split-pane-left {
   overflow: hidden;
   height: 100%;
+  transition: width 0.25s ease;
 }
 
 .split-pane-right {
   overflow: hidden;
   height: 100%;
+  transition: width 0.25s ease;
 }
 
 .split-pane-divider {
@@ -24,14 +26,21 @@
   flex-shrink: 0;
   position: relative;
   z-index: 10;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, width 0.25s ease;
 }
 
-.split-pane-divider:hover {
+.split-pane-divider.collapsed {
+  width: 28px;
+  cursor: default;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border-color);
+}
+
+.split-pane-divider:not(.collapsed):hover {
   background: rgba(108, 92, 231, 0.15);
 }
 
-.split-pane-divider:hover .split-pane-divider-line {
+.split-pane-divider:not(.collapsed):hover .split-pane-divider-line {
   background: var(--accent-primary);
   box-shadow: 0 0 8px rgba(108, 92, 231, 0.4);
 }
@@ -41,4 +50,53 @@
   height: 100%;
   background: var(--border-color);
   transition: all 0.2s ease;
+}
+
+/* Collapse/Expand button */
+.split-pane-collapse-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 40px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 11;
+  transition: all 0.2s ease;
+  padding: 0;
+}
+
+.split-pane-divider:not(.collapsed) .split-pane-collapse-btn {
+  right: -10px;
+  opacity: 0;
+}
+
+.split-pane-divider:not(.collapsed):hover .split-pane-collapse-btn {
+  opacity: 1;
+}
+
+.split-pane-divider.collapsed .split-pane-collapse-btn {
+  position: static;
+  transform: none;
+  width: 100%;
+  height: 40px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.split-pane-collapse-btn:hover {
+  background: rgba(108, 92, 231, 0.15);
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+}
+
+.split-pane-divider.collapsed .split-pane-collapse-btn:hover {
+  background: rgba(108, 92, 231, 0.1);
 }
