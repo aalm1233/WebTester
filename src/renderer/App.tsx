@@ -1,22 +1,45 @@
-import React from 'react';
+import React, { useRef, useCallback } from 'react';
+import TitleBar from './components/TitleBar/TitleBar';
+import WebViewPanel, { WebViewPanelHandle } from './components/WebViewPanel/WebViewPanel';
+import WorkspacePanel from './components/WorkspacePanel/WorkspacePanel';
+import SplitPane from './components/SplitPane/SplitPane';
+import { useAppStore } from './store/appStore';
 
 const App: React.FC = () => {
+  const webviewRef = useRef<WebViewPanelHandle>(null);
+  const { splitPosition, setSplitPosition } = useAppStore();
+
+  const handleNavigate = useCallback((url: string) => {
+    webviewRef.current?.navigate(url);
+  }, []);
+
+  const handleGoBack = useCallback(() => {
+    webviewRef.current?.goBack();
+  }, []);
+
+  const handleGoForward = useCallback(() => {
+    webviewRef.current?.goForward();
+  }, []);
+
+  const handleReload = useCallback(() => {
+    webviewRef.current?.reload();
+  }, []);
+
   return (
     <div className="app">
-      <div className="titlebar">
-        <span className="titlebar-title">Web Tester</span>
-      </div>
+      <TitleBar
+        onNavigate={handleNavigate}
+        onGoBack={handleGoBack}
+        onGoForward={handleGoForward}
+        onReload={handleReload}
+      />
       <div className="main-container">
-        <div className="panel-left">
-          <p style={{ color: '#888', textAlign: 'center', marginTop: '40%' }}>
-            WebView Browser Panel
-          </p>
-        </div>
-        <div className="panel-right">
-          <p style={{ color: '#888', textAlign: 'center', marginTop: '40%' }}>
-            Plugin Workspace
-          </p>
-        </div>
+        <SplitPane
+          left={<WebViewPanel ref={webviewRef} />}
+          right={<WorkspacePanel />}
+          splitPosition={splitPosition}
+          onSplitChange={setSplitPosition}
+        />
       </div>
     </div>
   );
