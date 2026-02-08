@@ -1,0 +1,11 @@
+node_modules/
+dist/
+out/
+.vite/
+*.log
+.DS_Store
+Thumbs.db
+coverage/
+task_plan.md
+findings.md
+progress.md
