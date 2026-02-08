@@ -99,5 +99,134 @@ my-plugin/
 
 ## 开发命令
 - `npm start` — 启动开发环境（Vite + Electron）
-- `npm test` — 运行单元测试（31 tests）
-- `npm run build` — 构建生产版本
+- `npm test` — 运行单元测试
+- `npm test -- --watch` — 监听模式运行测试
+- `npm run build` — 构建生产版本（先编译主进程，再构建渲染进程）
+- `npm run build:main` — 仅编译主进程（TypeScript → dist/main）
+- `npm run build:renderer` — 仅构建渲染进程（Vite → dist/renderer）
+
+---
+
+## 开发规范
+
+### Git 工作流
+
+#### 分支策略
+- `main` — 主分支，保持稳定可发布状态
+- `feat/<feature-name>` — 功能分支，从 main 创建
+- `fix/<bug-description>` — 修复分支，从 main 创建
+- `refactor/<scope>` — 重构分支
+- `docs/<scope>` — 文档更新分支
+
+#### 提交规范（Conventional Commits）
+提交信息格式：`<type>: <description>`
+
+类型说明：
+- `feat:` — 新功能（如 `feat: add request export to HAR format`）
+- `fix:` — Bug 修复（如 `fix: resolve webview URL sync issue`）
+- `docs:` — 文档变更（如 `docs: update plugin development guide`）
+- `refactor:` — 重构，不改变功能（如 `refactor: extract network utils`）
+- `test:` — 测试相关（如 `test: add PluginManager unit tests`）
+- `chore:` — 构建/工具变更（如 `chore: upgrade electron to v40`）
+- `style:` — 样式/格式调整（如 `style: fix workspace panel alignment`）
+
+规则：
+- 描述使用英文，小写开头，不加句号
+- 描述应说明"做了什么"而非"怎么做的"
+- 单次提交应聚焦单一变更，避免混合不相关改动
+
+#### PR 流程
+1. 从 `main` 创建功能分支
+2. 开发完成后确保 `npm test` 全部通过
+3. 确保 `npm run build` 编译无错误
+4. 创建 PR 到 `main`，描述清楚变更内容和原因
+
+### 代码风格
+
+#### TypeScript
+- 启用 `strict` 模式，不允许 `any`（除非有充分理由并加注释说明）
+- 优先使用 `interface` 定义对象类型，`type` 用于联合类型/交叉类型/工具类型
+- 使用路径别名：`@shared/*` → `src/shared/*`，`@renderer/*` → `src/renderer/*`
+- 函数参数超过 3 个时使用对象参数（解构）
+- 导出类型使用 `export type` / `export interface`
+
+#### React 组件
+- 使用函数组件 + Hooks，不使用 class 组件
+- 组件文件使用 `.tsx` 扩展名
+- 每个组件一个目录：`ComponentName/index.tsx` + `ComponentName.css`
+- Props 类型命名：`ComponentNameProps`
+- 状态管理使用 Zustand store，避免 prop drilling 超过 2 层
+
+#### CSS
+- 使用 CSS 变量体系（定义在 `:root` / `styles/variables.css`）
+- 类名使用 BEM 风格或组件作用域前缀（如 `.titlebar-`, `.workspace-`）
+- 颜色、间距、圆角等统一使用 CSS 变量，不硬编码
+- 暗色主题为默认主题
+
+#### 文件命名
+- 组件目录：PascalCase（如 `TitleBar/`、`WebViewPanel/`）
+- 工具/服务文件：camelCase（如 `pluginLoader.ts`、`appStore.ts`）
+- 类型定义文件：camelCase（如 `types/index.ts`）
+- 测试文件：与源文件同名 + `.test.ts(x)`（如 `pluginStore.test.ts`）
+- CSS 文件：与组件同名（如 `TitleBar.css`）
+
+### 架构规范
+
+#### 进程分离
+- **主进程**（`src/main/`）：Electron 原生能力（窗口管理、文件系统、网络拦截、IPC handler）
+- **渲染进程**（`src/renderer/`）：React UI、状态管理、用户交互
+- **共享层**（`src/shared/`）：类型定义、常量、纯工具函数
+- 主进程与渲染进程通过 IPC 通信，渲染进程不直接访问 Node.js API
+- preload 脚本（`preload.ts`）作为 IPC 桥接层，通过 `contextBridge` 暴露安全 API
+
+#### IPC 通信
+- Channel 命名格式：`domain:action`（如 `plugin:install`、`recording:start`）
+- 渲染进程通过 `window.electronAPI.*` 调用主进程功能
+- 新增 IPC 通道需同步更新：主进程 handler → preload 桥接 → TypeScript 类型声明
+
+#### 状态管理（Zustand）
+- Store 文件放在 `src/renderer/store/` 下
+- 每个领域一个 store（如 `appStore`、`pluginStore`）
+- Store 使用 `create` 创建，action 与 state 定义在同一个 store 中
+- 组件中使用选择器订阅（`useStore(store, selector)`），避免不必要的重渲染
+
+#### 插件系统
+- 内置插件放在 `src/renderer/plugins/` 下，标记 `builtin: true`
+- 外部插件通过 `userData/plugins/` 目录管理
+- 插件间通信使用 EventBus，不直接引用其他插件
+- 插件必须实现 `Plugin` 接口：`activate()` / `deactivate()` / `getComponent()`
+- 新增内置插件需在 `App.tsx` 中注册
+
+### 测试规范
+
+#### 测试框架
+- 单元测试：Jest + @testing-library/react
+- 测试文件与源文件同目录，命名 `*.test.ts(x)`
+- 配置文件：`jest.config.ts`
+
+#### 测试要求
+- 新增功能必须附带单元测试
+- 修复 Bug 应先写失败测试，再修复
+- 测试覆盖：组件渲染、用户交互、状态变更、边界条件
+- Mock 外部依赖（Electron API、IPC 调用）
+- 运行 `npm test` 确保全部通过后再提交
+
+#### 测试命名
+- `describe` 使用组件/模块名
+- `it` / `test` 使用 "should + 行为描述"（如 `it('should filter requests by method')`)
+
+### 安全规范
+- 渲染进程启用 `contextIsolation: true`，禁用 `nodeIntegration`
+- 所有 Node.js 能力通过 preload + contextBridge 暴露
+- 外部插件在 `new Function` 沙箱中执行，限制可访问的全局变量
+- 不在渲染进程中存储敏感信息
+- WebView 使用独立 partition 隔离会话
+
+### 变更检查清单
+提交代码前确认：
+1. `npm test` — 所有测试通过
+2. `npm run build` — TypeScript 编译无错误
+3. 新增 IPC 通道已同步更新 preload 和类型声明
+4. 新增 CSS 变量已添加到变量体系中
+5. 新增组件遵循目录结构规范
+6. 提交信息符合 Conventional Commits 格式
