@@ -10,12 +10,15 @@ import requestAnalyzerPlugin from './plugins/request-analyzer';
 
 const App: React.FC = () => {
   const webviewRef = useRef<WebViewPanelHandle>(null);
-  const { splitPosition, setSplitPosition } = useAppStore();
+  const { splitPosition, setSplitPosition, workspaceCollapsed, setWorkspaceCollapsed } = useAppStore();
 
   useEffect(() => {
-    const { registerPlugin } = usePluginStore.getState();
-    registerPlugin(restRecorderPlugin);
-    registerPlugin(requestAnalyzerPlugin);
+    const store = usePluginStore.getState();
+    // Register built-in plugins
+    store.registerPlugin(restRecorderPlugin, true);
+    store.registerPlugin(requestAnalyzerPlugin, true);
+    // Load external plugins from userData/plugins/
+    store.loadExternalPlugins();
   }, []);
 
   const handleNavigate = useCallback((url: string) => {
@@ -34,6 +37,10 @@ const App: React.FC = () => {
     webviewRef.current?.reload();
   }, []);
 
+  const handleToggleCollapse = useCallback(() => {
+    setWorkspaceCollapsed(!workspaceCollapsed);
+  }, [workspaceCollapsed, setWorkspaceCollapsed]);
+
   return (
     <div className="app">
       <TitleBar
@@ -48,6 +55,8 @@ const App: React.FC = () => {
           right={<WorkspacePanel />}
           splitPosition={splitPosition}
           onSplitChange={setSplitPosition}
+          rightCollapsed={workspaceCollapsed}
+          onToggleCollapse={handleToggleCollapse}
         />
       </div>
     </div>

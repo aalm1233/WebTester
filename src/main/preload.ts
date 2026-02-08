@@ -16,4 +16,17 @@ contextBridge.exposeInMainWorld('electronAPI', {
   windowControl: (action: 'minimize' | 'maximize' | 'close') => {
     ipcRenderer.send('window-control', action);
   },
+  // Plugin management APIs
+  pluginScanInstalled: () => {
+    return ipcRenderer.invoke('plugin:scan-installed');
+  },
+  pluginReadCode: (pluginId: string) => {
+    return ipcRenderer.invoke('plugin:read-code', pluginId);
+  },
+  pluginInstall: () => {
+    return ipcRenderer.invoke('plugin:install-from-folder');
+  },
+  pluginUninstall: (pluginId: string) => {
+    return ipcRenderer.invoke('plugin:uninstall', pluginId);
+  },
 });

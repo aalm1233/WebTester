@@ -1,6 +1,12 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow, ipcMain, session } from 'electron';
 import path from 'path';
 import { setupNetworkInterception } from './networkInterceptor';
+import {
+  scanInstalledPlugins,
+  readPluginCode,
+  installPluginFromFolder,
+  uninstallPlugin,
+} from './pluginService';
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -18,6 +24,12 @@ function createWindow() {
       nodeIntegration: false,
       webviewTag: true,
     },
+  });
+
+  // Allow webview partition to make requests to any URL
+  const webviewSession = session.fromPartition('persist:webview');
+  webviewSession.setPermissionRequestHandler((_wc, _permission, callback) => {
+    callback(true);
   });
 
   if (process.env.NODE_ENV === 'development') {
@@ -58,6 +70,23 @@ ipcMain.on('window-control', (_event, action: string) => {
       break;
     case 'close': mainWindow.close(); break;
   }
+});
+
+// Plugin management IPC handlers
+ipcMain.handle('plugin:scan-installed', () => {
+  return scanInstalledPlugins();
+});
+
+ipcMain.handle('plugin:read-code', (_event, pluginId: string) => {
+  return readPluginCode(pluginId);
+});
+
+ipcMain.handle('plugin:install-from-folder', async () => {
+  return await installPluginFromFolder();
+});
+
+ipcMain.handle('plugin:uninstall', (_event, pluginId: string) => {
+  return uninstallPlugin(pluginId);
 });
 
 export { mainWindow };
