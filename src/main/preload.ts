@@ -7,8 +7,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   on: (channel: string, callback: (...args: unknown[]) => void) => {
     ipcRenderer.on(channel, (_event, ...args) => callback(...args));
   },
-  invoke: (channel: string, data?: unknown) => {
-    return ipcRenderer.invoke(channel, data);
+  off: (channel: string, callback: (...args: unknown[]) => void) => {
+    ipcRenderer.removeListener(channel, callback);
+  },
+  invoke: (channel: string, ...args: unknown[]) => {
+    return ipcRenderer.invoke(channel, ...args);
   },
   windowControl: (action: 'minimize' | 'maximize' | 'close') => {
     ipcRenderer.send('window-control', action);

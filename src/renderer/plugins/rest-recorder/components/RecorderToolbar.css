@@ -1,0 +1,128 @@
+.recorder-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.01);
+  flex-shrink: 0;
+}
+
+.recorder-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rec-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.rec-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+}
+
+.rec-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.rec-start { color: #e74c3c; }
+.rec-start:hover { background: rgba(231, 76, 60, 0.15) !important; }
+
+.rec-pause { color: #fdcb6e; }
+.rec-resume { color: #00b894; }
+
+.rec-stop { color: var(--text-secondary); }
+
+.rec-separator {
+  width: 1px;
+  height: 18px;
+  background: var(--border-color);
+  margin: 0 4px;
+}
+
+.recorder-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.rec-indicator {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.rec-indicator.recording {
+  color: #e74c3c;
+  background: rgba(231, 76, 60, 0.1);
+}
+
+.rec-indicator.paused {
+  color: #fdcb6e;
+  background: rgba(253, 203, 110, 0.1);
+}
+
+.rec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e74c3c;
+  animation: rec-blink 1s ease-in-out infinite;
+}
+
+@keyframes rec-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.rec-count {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.recorder-filter {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rec-filter-input {
+  width: 140px;
+  height: 26px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 11px;
+  padding: 0 8px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.rec-filter-input:focus {
+  border-color: var(--accent-primary);
+  width: 180px;
+}
+
+.rec-filter-input::placeholder {
+  color: var(--text-muted);
+}

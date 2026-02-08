@@ -1,13 +1,20 @@
-import React, { useRef, useCallback } from 'react';
+import React, { useRef, useCallback, useEffect } from 'react';
 import TitleBar from './components/TitleBar/TitleBar';
 import WebViewPanel, { WebViewPanelHandle } from './components/WebViewPanel/WebViewPanel';
 import WorkspacePanel from './components/WorkspacePanel/WorkspacePanel';
 import SplitPane from './components/SplitPane/SplitPane';
 import { useAppStore } from './store/appStore';
+import { usePluginStore } from './store/pluginStore';
+import restRecorderPlugin from './plugins/rest-recorder';
 
 const App: React.FC = () => {
   const webviewRef = useRef<WebViewPanelHandle>(null);
   const { splitPosition, setSplitPosition } = useAppStore();
+
+  useEffect(() => {
+    const { registerPlugin } = usePluginStore.getState();
+    registerPlugin(restRecorderPlugin);
+  }, []);
 
   const handleNavigate = useCallback((url: string) => {
     webviewRef.current?.navigate(url);
