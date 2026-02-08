@@ -6,6 +6,7 @@ import SplitPane from './components/SplitPane/SplitPane';
 import { useAppStore } from './store/appStore';
 import { usePluginStore } from './store/pluginStore';
 import restRecorderPlugin from './plugins/rest-recorder';
+import requestAnalyzerPlugin from './plugins/request-analyzer';
 
 const App: React.FC = () => {
   const webviewRef = useRef<WebViewPanelHandle>(null);
@@ -14,6 +15,7 @@ const App: React.FC = () => {
   useEffect(() => {
     const { registerPlugin } = usePluginStore.getState();
     registerPlugin(restRecorderPlugin);
+    registerPlugin(requestAnalyzerPlugin);
   }, []);
 
   const handleNavigate = useCallback((url: string) => {
