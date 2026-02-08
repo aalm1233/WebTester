@@ -22,6 +22,9 @@ export function loadExternalPlugin(
     throw new Error(`Failed to execute plugin "${manifest.id}": ${err}`);
   }
 
+  // Support esbuild IIFE output where plugin is at exports.default
+  const source = exports.default ?? exports;
+
   const plugin: Plugin = {
     manifest: {
       id: manifest.id,
@@ -30,14 +33,14 @@ export function loadExternalPlugin(
       description: manifest.description,
       icon: manifest.icon,
     },
-    activate: typeof exports.activate === 'function'
-      ? exports.activate
+    activate: typeof source.activate === 'function'
+      ? source.activate
       : () => {},
-    deactivate: typeof exports.deactivate === 'function'
-      ? exports.deactivate
+    deactivate: typeof source.deactivate === 'function'
+      ? source.deactivate
       : () => {},
-    getComponent: typeof exports.getComponent === 'function'
-      ? exports.getComponent
+    getComponent: typeof source.getComponent === 'function'
+      ? source.getComponent
       : () => {
           const Fallback: React.FC = () =>
             React.createElement('div', { style: { padding: 20, color: '#888' } },

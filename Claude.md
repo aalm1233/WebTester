@@ -50,11 +50,23 @@
 - 分析摘要卡片（请求数/关联数/最大深度）
 - 与 REST 录制插件实时数据联动（EventBus 订阅）
 
+### Phase 6: 应用打包 + 插件独立打包 ✓
+- electron-builder 配置（NSIS 安装程序，Windows 平台）
+- `npm run pack` 打包为目录（快速测试）
+- `npm run dist` 打包为 NSIS 安装程序
+- 插件独立打包脚本（esbuild，IIFE 格式）
+- 3 个内置插件可打包为独立外部插件 zip（rest-recorder、request-analyzer、script-replay）
+- CSS 运行时注入（esbuild 自定义插件，`<style>` 标签注入）
+- React 作为外部依赖（由宿主应用提供）
+- 插件加载器兼容 `exports.default` 格式
+
 ## 技术栈
 - Electron 40
 - React 19 + TypeScript 5
 - Vite 7
 - Zustand（状态管理）
+- esbuild（插件独立打包）
+- electron-builder（应用打包）
 - Jest + @testing-library/react（测试）
 
 ## 项目结构
@@ -83,9 +95,14 @@ src/
     plugins/                     # 内置插件
       rest-recorder/             # REST 录制插件
       request-analyzer/          # 请求响应分析插件
+      script-replay/             # 脚本回放插件
   shared/                        # 共享代码
     types/                       # TypeScript 类型定义（含 ExternalPluginManifest）
     plugins/                     # 插件 API 定义
+scripts/
+  build-plugins.ts               # 插件独立打包脚本（esbuild）
+build/
+  icon.ico                       # 应用图标（electron-builder）
 ```
 
 ## 外部插件开发
@@ -104,6 +121,10 @@ my-plugin/
 - `npm run build` — 构建生产版本（先编译主进程，再构建渲染进程）
 - `npm run build:main` — 仅编译主进程（TypeScript → dist/main）
 - `npm run build:renderer` — 仅构建渲染进程（Vite → dist/renderer）
+- `npm run pack` — 打包为目录（out/win-unpacked/，快速测试）
+- `npm run dist` — 打包为 NSIS 安装程序（out/）
+- `npm run build:plugins` — 打包内置插件为独立外部插件（out/plugins/）
+- `npm run dist:all` — 完整打包（安装程序 + 插件包）
 
 ---
 
